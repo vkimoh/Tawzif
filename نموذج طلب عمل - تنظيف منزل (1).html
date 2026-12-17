@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نموذج طلب عمل | خدمات تنظيف منزلية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0fdf4;
+        }
+        /* Custom styling for selectable day chips & radio cards */
+        .chip-checkbox:checked + label {
+            background-color: #059669;
+            color: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+        .radio-card:checked + label {
+            background-color: #ecfdf5;
+            border-color: #059669;
+            color: #065f46;
+            box-shadow: 0 0 0 1px #059669;
+        }
+        .skill-checkbox:checked + label {
+            background-color: #ecfdf5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        /* Smooth modal animation */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-animate {
+            animation: fadeInScale 0.2s ease-out forwards;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a7f3d0;
+            border-radius: 9999px;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-emerald-50 via-teal-50/40 to-slate-50 text-slate-800 pb-12">
+
+    <!-- Header Banner -->
+    <header class="bg-gradient-to-l from-emerald-700 via-teal-600 to-emerald-600 text-white shadow-md">
+        <div class="max-w-xl mx-auto px-4 pt-6 pb-8 text-center">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 mb-3 shadow-inner">
+                <i class="fa-solid fa-house-chimney-user text-2xl"></i>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">نموذج طلب عمل</h1>
+            <p class="text-emerald-50 text-sm sm:text-base mt-1.5 font-medium">خدمات التنظيف والعناية المنزلية (مؤقت / جزئي / كامل)</p>
+            <p class="text-emerald-100/90 text-xs mt-2 max-w-md mx-auto leading-relaxed">
+                يرجى تعبئة البيانات التالية بدقة، وعند الانتهاء اضغط على زر الإرسال عبر واتساب لإرسال الطلب مباشرة.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Form Container -->
+    <main class="max-w-xl mx-auto px-3 sm:px-4 -mt-5">
+
+        <!-- Geolocation Status Card -->
+        <div id="locationCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 mb-4 transition-all">
+            <div class="flex items-start gap-3">
+                <div id="locIconContainer" class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i id="locIcon" class="fa-solid fa-location-crosshairs fa-spin text-lg"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h2 class="font-bold text-sm text-slate-800">الموقع الجغرافي الحالي</h2>
+                        <span id="locBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                            جاري تحديد الموقع...
+                        </span>
+                    </div>
+                    <p id="locText" class="text-xs text-slate-500 mt-1 leading-relaxed">
+                        نحاول الآن تحديد موقعك تلقائياً لتسهيل معرفة مدى قربك من مكان العمل. يرجى السماح بالوصول إلى الموقع عند ظهور الإشعار.
+                    </p>
+                    <div id="locActions" class="mt-2.5 flex flex-wrap items-center gap-2 hidden">
+                        <a id="locMapLink" href="#" target="_blank" rel="noopener noreferrer"
+                           class="hidden inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            عرض على خرائط جوجل
+                        </a>
+                        <button type="button" onclick="requestLocation()"
+                                class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            إعادة المحاولة / تحديد الموقع
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline Error Banner (for validation) -->
+        <div id="errorBanner" class="hidden bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-3.5 mb-4 text-sm flex items-start gap-2.5 shadow-sm">
+            <i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5 shrink-0"></i>
+            <div>
+                <p class="font-bold">يرجى إكمال الحقول المطلوبة</p>
+                <p id="errorDetails" class="text-xs text-rose-700 mt-0.5"></p>
+            </div>
+        </div>
+
+        <!-- Job Application Form -->
+        <form id="applicationForm" novalidate class="space-y-4">
+
+            <!-- Section 1: Personal Information -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-100 px-4 py-3 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                    <h2 class="font-bold text-slate-800 text-base">البيانات الشخصية</h2>
+                </div>
+                <div class="p-4 space-y-4">
+                    <!-- Full Name -->
+                    <div>
+                        <label for="fullName" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            الاسم الكامل <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="مثال: سارة أحمد محمود"
+                               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                    </div>
+
+                    <!-- Father's Name -->
+                    <div>
+                        <label for="fatherName" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            اسم الأب <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="fatherName" name="fatherName" required placeholder="مثال: أحمد محمود"
+                               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                    </div>
+
+                    <!-- Phone / WhatsApp -->
+                    <div>
+                        <label for="phone" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            رقم الهاتف / الواتساب <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="tel" id="phone" name="phone" required dir="ltr" placeholder="07XX XXX XXXX"
+                                   class="w-full text-right rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Age & Gender Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="age" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                العمر (بالسنوات) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="number" id="age" name="age" min="18" max="75" required placeholder="مثال: 30"
+                                   class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-slate-700 mb-1.5">
+                                الجنس <span class="text-rose-500">*</span>
+                            </span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <input type="radio" id="genderFemale" name="gender" value="أنثى" class="radio-card sr-only" checked>
+                                    <label for="genderFemale" class="flex items-center justify-center gap-1.5 border border-slate-300 rounded-xl py-2.5 px-3 text-sm font-bold cursor-pointer transition hover:bg-slate-50">
+                                        <i class="fa-solid fa-venus text-xs"></i> أنثى
+                                    </label>
+                                </div>
+                                <div>
+                                    <input type="radio" id="genderMale" name="gender" value="ذكر" class="radio-card sr-only">
+                                    <label for="genderMale" class="flex items-center justify-center gap-1.5 border border-slate-300 rounded-xl py-2.5 px-3 text-sm font-bold cursor-pointer transition hover:bg-slate-50">
+                                        <i class="fa-solid fa-mars text-xs"></i> ذكر
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location / Area -->
+                    <div>
+                        <label for="address" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            مكان السكن / المنطقة <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="address" name="address" required placeholder="المدينة - الحي / الشارع"
+                               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                    </div>
+
+                    <!-- Educational Qualification -->
+                    <div>
+                        <label for="education" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            المؤهل العلمي
+                        </label>
+                        <select id="education" name="education"
+                                class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                            <option value="لم يتم التحديد">اختر المؤهل العلمي...</option>
+                            <option value="بدون مؤهل / أقرأ وأكتب">بدون مؤهل / أقرأ وأكتب</option>
+                            <option value="ابتدائي">ابتدائي</option>
+                            <option value="متوسط / إعدادي">متوسط / إعدادي</option>
+                            <option value="ثانوي / توجيهي">ثانوي / توجيهي</option>
+                            <option value="دبلوم">دبلوم</option>
+                            <option value="بكالوريوس فأعلى">بكالوريوس فأعلى</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Experience & Skills -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-100 px-4 py-3 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-broom"></i>
+                    </span>
+                    <h2 class="font-bold text-slate-800 text-base">الخبرات والمهارات</h2>
+                </div>
+                <div class="p-4 space-y-4">
+                    <!-- Work Experience -->
+                    <div>
+                        <label for="experience" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            الخبرة العملية (عدد السنوات والتفاصيل)
+                        </label>
+                        <textarea id="experience" name="experience" rows="3" placeholder="مثال: خبرة 3 سنوات في تنظيف المنازل والشقق الفندقية..."
+                                  class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition resize-none"></textarea>
+                    </div>
+
+                    <!-- Cooking Skill -->
+                    <div>
+                        <span class="block text-sm font-bold text-slate-700 mb-1.5">
+                            هل تجيد/ين الطبخ؟
+                        </span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <input type="radio" id="cookYes" name="cooking" value="نعم" class="radio-card sr-only" onchange="toggleCookingDetails()">
+                                <label for="cookYes" class="flex items-center justify-center border border-slate-300 rounded-xl py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 text-center">
+                                    نعم
+                                </label>
+                            </div>
+                            <div>
+                                <input type="radio" id="cookBasics" name="cooking" value="أساسيات فقط" class="radio-card sr-only" onchange="toggleCookingDetails()">
+                                <label for="cookBasics" class="flex items-center justify-center border border-slate-300 rounded-xl py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 text-center">
+                                    أساسيات فقط
+                                </label>
+                            </div>
+                            <div>
+                                <input type="radio" id="cookNo" name="cooking" value="لا" class="radio-card sr-only" checked onchange="toggleCookingDetails()">
+                                <label for="cookNo" class="flex items-center justify-center border border-slate-300 rounded-xl py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 text-center">
+                                    لا
+                                </label>
+                            </div>
+                        </div>
+                        <div id="cookingDetailsBox" class="hidden mt-2.5">
+                            <input type="text" id="cookingDetails" name="cookingDetails" placeholder="اذكر/ي أنواع الأكلات أو المطابخ التي تجيدها..."
+                                   class="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3.5 py-2 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Extra Skills Checkboxes -->
+                    <div>
+                        <span class="block text-sm font-bold text-slate-700 mb-2">مهارات إضافية (اختر كل ما ينطبق)</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <input type="checkbox" id="skillLaundry" name="skills" value="غسيل وكي الملابس" class="skill-checkbox sr-only">
+                                <label for="skillLaundry" class="flex items-center gap-2.5 border border-slate-200 bg-slate-50/60 rounded-xl p-3 text-sm font-semibold cursor-pointer transition hover:bg-slate-50">
+                                    <i class="fa-solid fa-shirt text-emerald-600 w-4 text-center"></i>
+                                    غسيل وكي الملابس
+                                </label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="skillChildcare" name="skills" value="رعاية الأطفال" class="skill-checkbox sr-only">
+                                <label for="skillChildcare" class="flex items-center gap-2.5 border border-slate-200 bg-slate-50/60 rounded-xl p-3 text-sm font-semibold cursor-pointer transition hover:bg-slate-50">
+                                    <i class="fa-solid fa-baby text-emerald-600 w-4 text-center"></i>
+                                    رعاية الأطفال
+                                </label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="skillElderly" name="skills" value="رعاية كبار السن" class="skill-checkbox sr-only">
+                                <label for="skillElderly" class="flex items-center gap-2.5 border border-slate-200 bg-slate-50/60 rounded-xl p-3 text-sm font-semibold cursor-pointer transition hover:bg-slate-50">
+                                    <i class="fa-solid fa-hand-holding-heart text-emerald-600 w-4 text-center"></i>
+                                    رعاية كبار السن
+                                </label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="skillDeepClean" name="skills" value="التنظيف العميق" class="skill-checkbox sr-only">
+                                <label for="skillDeepClean" class="flex items-center gap-2.5 border border-slate-200 bg-slate-50/60 rounded-xl p-3 text-sm font-semibold cursor-pointer transition hover:bg-slate-50">
+                                    <i class="fa-solid fa-sparkles text-emerald-600 w-4 text-center"></i>
+                                    التنظيف العميق
+                                </label>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <input type="checkbox" id="skillTransport" name="skills" value="توفر وسيلة مواصلات خاصة" class="skill-checkbox sr-only">
+                                <label for="skillTransport" class="flex items-center gap-2.5 border border-slate-200 bg-slate-50/60 rounded-xl p-3 text-sm font-semibold cursor-pointer transition hover:bg-slate-50">
+                                    <i class="fa-solid fa-car text-emerald-600 w-4 text-center"></i>
+                                    توفر وسيلة مواصلات خاصة
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Availability & Expected Rate -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-100 px-4 py-3 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </span>
+                    <h2 class="font-bold text-slate-800 text-base">التوفر والأجر المتوقع</h2>
+                </div>
+                <div class="p-4 space-y-4">
+                    <!-- Work Type -->
+                    <div>
+                        <span class="block text-sm font-bold text-slate-700 mb-1.5">نوع الدوام المطلوب</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <input type="radio" id="workFull" name="workType" value="دوام كامل" class="radio-card sr-only">
+                                <label for="workFull" class="flex items-center justify-center border border-slate-300 rounded-xl py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 text-center">
+                                    دوام كامل
+                                </label>
+                            </div>
+                            <div>
+                                <input type="radio" id="workPart" name="workType" value="دوام جزئي" class="radio-card sr-only" checked>
+                                <label for="workPart" class="flex items-center justify-center border border-slate-300 rounded-xl py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 text-center">
+                                    دوام جزئي
+                                </label>
+                            </div>
+                            <div>
+                                <input type="radio" id="workTemp" name="workType" value="مؤقت" class="radio-card sr-only">
+                                <label for="workTemp" class="flex items-center justify-center border border-slate-300 rounded-xl py-2.5 px-2 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 text-center">
+                                    مؤقت
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Days per Week -->
+                    <div>
+                        <label for="daysPerWeek" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            عدد أيام العمل في الأسبوع
+                        </label>
+                        <select id="daysPerWeek" name="daysPerWeek"
+                                class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                            <option value="يوم واحد">يوم واحد</option>
+                            <option value="يومين">يومين</option>
+                            <option value="3 أيام" selected>3 أيام</option>
+                            <option value="4 أيام">4 أيام</option>
+                            <option value="5 أيام">5 أيام</option>
+                            <option value="6 أيام">6 أيام</option>
+                            <option value="7 أيام (طوال الأسبوع)">7 أيام (طوال الأسبوع)</option>
+                        </select>
+                    </div>
+
+                    <!-- Available Days Chips -->
+                    <div>
+                        <span class="block text-sm font-bold text-slate-700 mb-2">الأيام المتاحة للعمل</span>
+                        <div class="flex flex-wrap gap-2">
+                            <div>
+                                <input type="checkbox" id="daySat" name="days" value="السبت" class="chip-checkbox sr-only">
+                                <label for="daySat" class="inline-block border border-slate-300 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 select-none">السبت</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="daySun" name="days" value="الأحد" class="chip-checkbox sr-only">
+                                <label for="daySun" class="inline-block border border-slate-300 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 select-none">الأحد</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="dayMon" name="days" value="الاثنين" class="chip-checkbox sr-only">
+                                <label for="dayMon" class="inline-block border border-slate-300 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 select-none">الاثنين</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="dayTue" name="days" value="الثلاثاء" class="chip-checkbox sr-only">
+                                <label for="dayTue" class="inline-block border border-slate-300 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 select-none">الثلاثاء</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="dayWed" name="days" value="الأربعاء" class="chip-checkbox sr-only">
+                                <label for="dayWed" class="inline-block border border-slate-300 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 select-none">الأربعاء</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="dayThu" name="days" value="الخميس" class="chip-checkbox sr-only">
+                                <label for="dayThu" class="inline-block border border-slate-300 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 select-none">الخميس</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="dayFri" name="days" value="الجمعة" class="chip-checkbox sr-only">
+                                <label for="dayFri" class="inline-block border border-slate-300 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer transition hover:bg-slate-50 select-none">الجمعة</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expected Rate -->
+                    <div>
+                        <label for="rateAmount" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            الأجر المتوقع (مع العملة أو المبلغ)
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="text" id="rateAmount" name="rateAmount" placeholder="مثال: 25 أو قابل للتفاوض"
+                                   class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                            <select id="rateUnit" name="rateUnit"
+                                    class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                                <option value="لكل زيارة">لكل زيارة</option>
+                                <option value="يومي">يومي</option>
+                                <option value="أسبوعي">أسبوعي</option>
+                                <option value="شهري">شهري</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Additional Information -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-100 px-4 py-3 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </span>
+                    <h2 class="font-bold text-slate-800 text-base">معلومات إضافية</h2>
+                </div>
+                <div class="p-4 space-y-4">
+                    <!-- Social Media -->
+                    <div>
+                        <label for="socialMedia" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            حسابات التواصل الاجتماعي (اختياري)
+                        </label>
+                        <input type="text" id="socialMedia" name="socialMedia" placeholder="فيسبوك، إنستغرام، تيك توك..."
+                               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                    </div>
+
+                    <!-- Considerations / Notes -->
+                    <div>
+                        <label for="notes" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            ملاحظات أو اعتبارات خاصة
+                        </label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="مثل: حساسية من الحيوانات الأليفة أو المنظفات، ظروف صحية، قيود على أوقات العمل..."
+                                  class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition resize-none"></textarea>
+                    </div>
+
+                    <!-- References -->
+                    <div>
+                        <label for="references" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            معرفون أو أرقام للتواصل من عمل سابق (اختياري)
+                        </label>
+                        <input type="text" id="references" name="references" placeholder="الاسم ورقم الهاتف للتزكية إن وجد"
+                               class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submit Button -->
+            <div class="pt-2">
+                <button type="submit"
+                        class="w-full bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-extrabold text-base py-4 px-6 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 transition">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    إرسال الطلب عبر واتساب
+                </button>
+                <p class="text-center text-xs text-slate-500 mt-3">
+                    ستظهر لك معاينة للطلب قبل فتح تطبيق واتساب لإرساله.
+                </p>
+                <p class="text-center text-[11px] text-slate-400 mt-1">
+                    ملاحظة: يتم إرفاق بيانات الموقع الجغرافي ومعلومات الجهاز تلقائياً مع الطلب.
+                </p>
+            </div>
+        </form>
+
+        <!-- Footer -->
+        <footer class="mt-8 pb-4 text-center">
+            <p class="text-xs font-bold tracking-wide text-slate-400">- Hallak PolySystems -</p>
+        </footer>
+    </main>
+
+    <!-- Preview & Send Modal -->
+    <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="modal-animate bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="bg-emerald-600 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    <h3 class="font-extrabold text-base">معاينة الطلب قبل الإرسال</h3>
+                </div>
+                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Formatted Message) -->
+            <div class="p-4 overflow-y-auto flex-1 bg-slate-50">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <pre id="formattedPreview" class="whitespace-pre-wrap font-cairo text-sm text-slate-800 leading-relaxed"></pre>
+                </div>
+                <div id="copyFeedback" class="hidden mt-3 text-center text-xs font-bold text-emerald-700 bg-emerald-100 py-2 rounded-xl">
+                    <i class="fa-solid fa-check ml-1"></i> تم نسخ نص الطلب بنجاح! يمكنك لصقه في واتساب الآن.
+                </div>
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="p-4 bg-white border-t border-slate-100 space-y-2.5">
+                <a id="whatsappSendBtn" href="#" target="_blank" rel="noopener noreferrer"
+                   class="w-full bg-[#25D366] hover:bg-[#1ebe57] text-white font-extrabold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition text-sm sm:text-base">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    فتح واتساب وإرسال الطلب
+                </a>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="copyApplicationText()"
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition text-sm">
+                        <i class="fa-regular fa-copy"></i>
+                        نسخ الطلب
+                    </button>
+                    <button type="button" onclick="closeModal()"
+                            class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition text-sm">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        تعديل البيانات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hardcoded recipient WhatsApp number (+963935992992)
+        const RECIPIENT_WHATSAPP = '963935992992';
+
+        // Store captured geolocation data
+        let capturedLocation = {
+            lat: null,
+            lng: null,
+            mapUrl: null,
+            status: 'pending' // 'pending', 'success', 'error'
+        };
+
+        let finalMessageText = '';
+
+        // Collect device and browser metadata silently
+        function collectMetadata() {
+            const ua = navigator.userAgent || '';
+            
+            // Device type
+            let deviceType = 'كمبيوتر (Desktop)';
+            if (/Mobi|Android/i.test(ua) && !/iPad|Tablet/i.test(ua)) {
+                deviceType = 'هاتف محمول (Mobile)';
+            } else if (/iPad|Tablet/i.test(ua)) {
+                deviceType = 'جهاز لوحي (Tablet)';
+            }
+
+            // OS / Platform
+            let os = 'غير معروف';
+            if (/Android/i.test(ua)) os = 'Android';
+            else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+            else if (/Windows/i.test(ua)) os = 'Windows';
+            else if (/Mac OS X/i.test(ua)) os = 'macOS';
+            else if (/Linux/i.test(ua)) os = 'Linux';
+
+            // Browser name
+            let browser = 'غير معروف';
+            if (/Edg\//i.test(ua)) browser = 'Edge';
+            else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+            else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+            else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+            else if (/WhatsApp/i.test(ua)) browser = 'WhatsApp Browser';
+
+            const screenRes = `${window.screen.width}x${window.screen.height}`;
+            const viewport = `${window.innerWidth}x${window.innerHeight}`;
+            const lang = navigator.language || 'غير محدد';
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'غير محدد';
+            const timestamp = new Date().toLocaleString('ar-SY', { dateStyle: 'full', timeStyle: 'short' });
+            const referrer = document.referrer ? document.referrer : 'مباشر / واتساب';
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            const connectionType = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : 'غير متوفر';
+
+            return {
+                deviceType,
+                os,
+                browser,
+                screenRes,
+                viewport,
+                lang,
+                timezone,
+                timestamp,
+                referrer,
+                connectionType
+            };
+        }
+
+        // Trigger geolocation automatically on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            requestLocation();
+        });
+
+        function requestLocation() {
+            const locIconContainer = document.getElementById('locIconContainer');
+            const locIcon = document.getElementById('locIcon');
+            const locBadge = document.getElementById('locBadge');
+            const locText = document.getElementById('locText');
+            const locActions = document.getElementById('locActions');
+            const locMapLink = document.getElementById('locMapLink');
+
+            if (!navigator.geolocation) {
+                capturedLocation.status = 'error';
+                locIconContainer.className = 'w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5';
+                locIcon.className = 'fa-solid fa-location-slash text-lg';
+                locBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+                locBadge.textContent = 'غير مدعوم';
+                locText.textContent = 'المتصفح لا يدعم تحديد الموقع تلقائياً. يرجى كتابة منطقة السكن بوضوح في النموذج أدناه.';
+                return;
+            }
+
+            // Set loading state
+            locIconContainer.className = 'w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 mt-0.5';
+            locIcon.className = 'fa-solid fa-location-crosshairs fa-spin text-lg';
+            locBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            locBadge.textContent = 'جاري تحديد الموقع...';
+            locText.textContent = 'نحاول الآن تحديد موقعك تلقائياً. يرجى الضغط على "سماح" إذا ظهر لك إشعار الموقع.';
+            locActions.classList.add('hidden');
+            locMapLink.classList.add('hidden');
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude.toFixed(6);
+                    const lng = position.coords.longitude.toFixed(6);
+                    const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+
+                    capturedLocation = {
+                        lat,
+                        lng,
+                        mapUrl,
+                        status: 'success'
+                    };
+
+                    locIconContainer.className = 'w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5';
+                    locIcon.className = 'fa-solid fa-circle-check text-lg';
+                    locBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                    locBadge.textContent = 'تم تحديد الموقع بنجاح';
+                    locText.textContent = 'تم التقاط إحداثيات موقعك الحالي وسيتم إرفاق رابط خرائط جوجل مع طلبك.';
+                    
+                    locMapLink.href = mapUrl;
+                    locMapLink.classList.remove('hidden');
+                    locActions.classList.remove('hidden');
+                },
+                (error) => {
+                    capturedLocation.status = 'error';
+                    locIconContainer.className = 'w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 mt-0.5';
+                    locIcon.className = 'fa-solid fa-triangle-exclamation text-lg';
+                    locBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+                    
+                    if (error.code === error.PERMISSION_DENIED) {
+                        locBadge.textContent = 'تم رفض الإذن';
+                        locText.textContent = 'لم يتم السماح بالوصول إلى الموقع. يمكنك المتابعة وكتابة عنوانك، أو تفعيل الموقع والضغط على إعادة المحاولة.';
+                    } else {
+                        locBadge.textContent = 'تعذر التحديد';
+                        locText.textContent = 'تعذر تحديد الموقع حالياً. يرجى التأكد من تفعيل خدمة الموقع (GPS) ثم المحاولة مرة أخرى.';
+                    }
+                    locActions.classList.remove('hidden');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 12000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        // Toggle optional cooking details input
+        function toggleCookingDetails() {
+            const cookNo = document.getElementById('cookNo').checked;
+            const box = document.getElementById('cookingDetailsBox');
+            if (cookNo) {
+                box.classList.add('hidden');
+            } else {
+                box.classList.remove('hidden');
+            }
+        }
+
+        // Handle Form Submission
+        document.getElementById('applicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const errorBanner = document.getElementById('errorBanner');
+            const errorDetails = document.getElementById('errorDetails');
+            errorBanner.classList.add('hidden');
+
+            // Gather required fields
+            const fullName = document.getElementById('fullName').value.trim();
+            const fatherName = document.getElementById('fatherName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const age = document.getElementById('age').value.trim();
+            const address = document.getElementById('address').value.trim();
+
+            const missing = [];
+            if (!fullName) missing.push('الاسم الكامل');
+            if (!fatherName) missing.push('اسم الأب');
+            if (!phone) missing.push('رقم الهاتف / الواتساب');
+            if (!age) missing.push('العمر');
+            if (!address) missing.push('مكان السكن / المنطقة');
+
+            if (missing.length > 0) {
+                errorDetails.textContent = 'الحقول الناقصة: ' + missing.join('، ');
+                errorBanner.classList.remove('hidden');
+                errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // Gather optional fields
+            const gender = document.querySelector('input[name="gender"]:checked')?.value || 'غير محدد';
+            const education = document.getElementById('education').value;
+            const experience = document.getElementById('experience').value.trim() || 'لم يتم التحديد';
+            
+            const cooking = document.querySelector('input[name="cooking"]:checked')?.value || 'لا';
+            const cookingDetails = document.getElementById('cookingDetails').value.trim();
+            const cookingText = (cooking !== 'لا' && cookingDetails) ? `${cooking} (${cookingDetails})` : cooking;
+
+            const skills = Array.from(document.querySelectorAll('input[name="skills"]:checked')).map(cb => cb.value);
+            const skillsText = skills.length > 0 ? skills.join('، ') : 'لا يوجد';
+
+            const workType = document.querySelector('input[name="workType"]:checked')?.value || 'غير محدد';
+            const daysPerWeek = document.getElementById('daysPerWeek').value;
+            
+            const days = Array.from(document.querySelectorAll('input[name="days"]:checked')).map(cb => cb.value);
+            const daysText = days.length > 0 ? days.join('، ') : 'لم يتم تحديد أيام محددة';
+
+            const rateAmount = document.getElementById('rateAmount').value.trim();
+            const rateUnit = document.getElementById('rateUnit').value;
+            const rateText = rateAmount ? `${rateAmount} (${rateUnit})` : `لم يتم تحديد مبلغ (${rateUnit})`;
+
+            const socialMedia = document.getElementById('socialMedia').value.trim() || 'لا يوجد';
+            const notes = document.getElementById('notes').value.trim() || 'لا يوجد';
+            const references = document.getElementById('references').value.trim() || 'لا يوجد';
+
+            const locationText = capturedLocation.mapUrl
+                ? capturedLocation.mapUrl
+                : 'لم يتم تحديد الموقع تلقائياً';
+
+            const meta = collectMetadata();
+
+            // Build formatted Arabic WhatsApp message
+            finalMessageText =
+`✨ *طلب عمل جديد - خدمات تنظيف منزلية* ✨
+
+*البيانات الشخصية:*
+• الاسم الكامل: ${fullName}
+• اسم الأب: ${fatherName}
+• الهاتف / الواتساب: ${phone}
+• العمر: ${age} سنة
+• الجنس: ${gender}
+• مكان السكن: ${address}
+• المؤهل العلمي: ${education}
+
+*الخبرات والمهارات:*
+• الخبرة العملية: ${experience}
+• إجادة الطبخ: ${cookingText}
+• مهارات إضافية: ${skillsText}
+
+*التوفر والأجر المتوقع:*
+• نوع الدوام: ${workType}
+• عدد أيام العمل أسبوعياً: ${daysPerWeek}
+• الأيام المتاحة: ${daysText}
+• الأجر المتوقع: ${rateText}
+
+*معلومات إضافية:*
+• حسابات التواصل الاجتماعي: ${socialMedia}
+• ملاحظات واعتبارات خاصة: ${notes}
+• المعرفون: ${references}
+
+*الموقع الجغرافي (GPS):*
+${locationText}
+
+*معلومات الجهاز والإرسال (تلقائي):*
+• نوع الجهاز: ${meta.deviceType}
+• النظام والمتصفح: ${meta.os} | ${meta.browser}
+• دقة الشاشة: ${meta.screenRes} (النافذة: ${meta.viewport})
+• اللغة / المنطقة الزمنية: ${meta.lang} | ${meta.timezone}
+• نوع الاتصال: ${meta.connectionType}
+• المصدر: ${meta.referrer}
+• وقت الإرسال: ${meta.timestamp}`;
+
+            // Populate Modal Preview & WhatsApp Link
+            document.getElementById('formattedPreview').textContent = finalMessageText;
+            const encodedText = encodeURIComponent(finalMessageText);
+            document.getElementById('whatsappSendBtn').href = `https://wa.me/${RECIPIENT_WHATSAPP}?text=${encodedText}`;
+            document.getElementById('copyFeedback').classList.add('hidden');
+
+            // Show Modal
+            const modal = document.getElementById('previewModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        function closeModal() {
+            const modal = document.getElementById('previewModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Copy text to clipboard using execCommand fallback for iframe compatibility
+        function copyApplicationText() {
+            const textarea = document.createElement('textarea');
+            textarea.value = finalMessageText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copyFeedback').classList.remove('hidden');
+            } catch (err) {
+                console.error('Failed to copy text:', err);
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
